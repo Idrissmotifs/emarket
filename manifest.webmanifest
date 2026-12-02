@@ -9,7 +9,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#123C94",
-  "theme_color": "#123C94",
+  "theme_color": "#FFFFFF",
   "categories": ["shopping"],
   "icons": [
     {"src": "zoodo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},

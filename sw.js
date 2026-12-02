@@ -1,9 +1,20 @@
 /* ZooDo : fonctionnement hors ligne simple. Les données (Supabase) ne sont jamais mises en cache. */
-const V='zoodo-v39',SHELL=['./','index.html','confidentialite.html','conditions.html','manifest.webmanifest','zoodo-192.png','zoodo-512.png','zoodo-maskable-192.png','zoodo-maskable-512.png'];
+const V='zoodo-v41',SHELL=['./','index.html','confidentialite.html','conditions.html','manifest.webmanifest','zoodo-192.png','zoodo-512.png','zoodo-maskable-192.png','zoodo-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
- e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))))});
+const CDN=u=>u.hostname==='cdn.jsdelivr.net'&&u.pathname.indexOf('/npm/@supabase/')===0;
+const tell=()=>self.clients.matchAll({type:'window'}).then(l=>l.forEach(c=>c.postMessage({t:'maj'})));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
+ if(u.origin!==location.origin&&!CDN(u))return;
+ e.respondWith(caches.open(V).then(async ch=>{
+  const hit=await ch.match(r,{ignoreSearch:u.origin===location.origin});
+  const net=fetch(r,u.origin===location.origin?{cache:'no-cache'}:undefined).then(res=>{
+   if(res&&(res.ok||res.type==='opaque')){const tag=x=>x&&(x.headers.get('etag')||x.headers.get('last-modified'));const old=tag(hit),nw=tag(res);ch.put(r,res.clone());
+    if(hit&&old&&nw&&old!==nw&&(r.mode==='navigate'||u.pathname.endsWith('index.html')))tell()}
+   return res}).catch(()=>null);
+  if(hit){e.waitUntil(net);return hit}
+  const res=await net;if(res)return res;
+  return (await ch.match('index.html'))||new Response('',{status:504})}))});
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){d={body:e.data?e.data.text():''}}
  e.waitUntil(self.registration.showNotification(d.title||'ZooDo',{body:d.body||'',icon:'zoodo-192.png',badge:'zoodo-192.png',data:{url:d.url||'./'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return self.clients.openWindow((e.notification.data&&e.notification.data.url)||'./')}))});

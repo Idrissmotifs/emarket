@@ -1947,10 +1947,10 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-lp]'))e.preventDefault()});
 function interRender(pid){const k=String(pid);document.querySelectorAll('.inter[data-pid="'+k+'"]').forEach(el=>interDraw(el,k))}
 function interDraw(el,k){const s=ixSt(k),pk0=isPk(k),prod=pk0?null:P(kid(k)),mini=el.dataset.mini==='1',ta=el.querySelector('#cmtxt');if(ta)s.txt=ta.value;
- const owner=pk0?!!(s.owner&&user&&s.owner===user.id):!!(prod&&user&&prod.seller_id===user.id),tot=s.rx.total||0,nb=s.cm.length||s.cmn||0,top=s.cm.filter(c=>!c.parent_id),canDel=c=>c.mien||owner||isAdm();
- const tops=RXE.filter(e=>e!=='😡'&&(s.rx.par[e]||0)>0).sort((a,b)=>(s.rx.par[b]||0)-(s.rx.par[a]||0)).slice(0,3);
+ const owner=pk0?!!(s.owner&&user&&s.owner===user.id):!!(prod&&user&&prod.seller_id===user.id),tot=(s.rx&&s.rx.total)||0,nb=s.cm.length||s.cmn||0,top=s.cm.filter(c=>!c.parent_id),canDel=c=>c.mien||owner||isAdm();
+ const rxp=(s.rx&&s.rx.par)||{},tops=RXE.filter(e=>e!=='😡'&&(rxp[e]||0)>0).sort((a,b)=>(rxp[b]||0)-(rxp[a]||0)).slice(0,3);
  const sum=`<div class="fbs">${tot?`<span class="fbr"><span class="fbg">${tops.length?tops.map(e=>`${rxi(e)}`).join(''):`<i class="rxt">${svg('thumb',12)}</i>`}</span><b>${tot}</b></span>`:`<span class="sub">${owner?'Pas encore de réaction':'Soyez le premier à réagir'}</span>`}${nb?`<button class="fbc" data-a="${mini?'fcm':'cmtog'}" data-id="${k}">${nb} commentaire${nb>1?'s':''}</button>`:''}</div>`;
- const mon=s.rx.mon,bar=`<div class="fbb" role="group" aria-label="Actions"><button class="fba${mon?' on':''}" data-a="rxlike" data-id="${k}" data-lp="1" aria-haspopup="true" aria-pressed="${!!mon}">${mon?`${rxi(mon)}`:svg('thumb',20)}<span>${mon?RXN[mon]:"J'aime"}</span></button><button class="fba" data-a="fcm" data-id="${k}">${svg('cmt',20)}<span>Commenter</span></button><button class="fba" data-a="${pk0?'fpshare':'share'}" data-id="${k}">${svg('share',20)}<span>Partager</span></button></div>`;
+ const mon=s.rx&&s.rx.mon,bar=`<div class="fbb" role="group" aria-label="Actions"><button class="fba${mon?' on':''}" data-a="rxlike" data-id="${k}" data-lp="1" aria-haspopup="true" aria-pressed="${!!mon}">${mon?`${rxi(mon)}`:svg('thumb',20)}<span>${mon?RXN[mon]:"J'aime"}</span></button><button class="fba" data-a="fcm" data-id="${k}">${svg('cmt',20)}<span>Commenter</span></button><button class="fba" data-a="${pk0?'fpshare':'share'}" data-id="${k}">${svg('share',20)}<span>Partager</span></button></div>`;
  const pick=s.pk?`<button class="rxbk" data-a="rxpkx" data-id="${k}" aria-label="Fermer"></button><div class="rxp" role="group" aria-label="Choisir une réaction">${RXE.map(e=>`<button class="rxo${mon===e?' on':''}" data-a="rx" data-id="${k}" data-e="${e}" aria-label="${RXN[e]}">${rxi(e)}<small>${RXN[e]}</small></button>`).join('')}</div>`:'';
  if(mini){el.innerHTML=`${sum}${bar}${pick}`;return}
  const mn=(user&&((me&&me.nom)||names[user.id]||me0()))||'?',who=pk0?'Auteur':'Vendeur';
@@ -2784,7 +2784,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  else if(a==='about')aboutSheet()
  else if(a==='rx'){if(!need())return;const e=t.dataset.e;try{const r=await rpc(IXR(id).rg,{[IXR(id).a]:kid(id),p_emoji:e});const st=ixSt(id);st.rx=r;st.pk=false;interRender(id)}catch(x){toast(err(x))}}
  else if(a==='cmtog'){const s=ixSt(id);s.open=!s.open;interRender(id)}
- else if(a==='rxlike'){if(LP&&LP.fired){LP.fired=false;return}if(!need())return;const s=ixSt(id);try{const r=await rpc(IXR(id).rg,{[IXR(id).a]:kid(id),p_emoji:s.rx.mon||'👍'});s.rx=r;s.pk=false;interRender(id)}catch(x){toast(err(x))}}
+ else if(a==='rxlike'){if(LP&&LP.fired){LP.fired=false;return}if(!need())return;const s=ixSt(id);try{const r=await rpc(IXR(id).rg,{[IXR(id).a]:kid(id),p_emoji:(s.rx&&s.rx.mon)||'👍'});s.rx=r;s.pk=false;interRender(id)}catch(x){toast(err(x))}}
  else if(a==='rxpkx'||a==='cmpx'){const s0=ixSt(id);s0.pk=false;s0.cpk=null;interRender(id)}
  else if(a==='cmfocus'){const s=ixSt(id);s.open=true;interRender(id);const x=document.getElementById('cmtxt');if(x){x.focus();x.scrollIntoView({block:'center',behavior:'smooth'})}}
  else if(a==='cmlogin'){authForm('in')}
@@ -3226,7 +3226,7 @@ const splOff=()=>{const e=document.getElementById('spl');if(e&&!e.classList.cont
 setTimeout(splOff,9000);
 (async()=>{
  const {data}=await sb.auth.getSession();user=data.session?data.session.user:null;
- sb.auth.onAuthStateChange((_e,s)=>{user=s?s.user:null;setTimeout(reload,0)});
+ sb.auth.onAuthStateChange((_e,s)=>{const pid=user&&user.id,nu=s?s.user:null;user=nu;if((nu&&nu.id)===pid&&_e!=='USER_UPDATED')return;setTimeout(reload,0)});
  
  ['expirer_commandes','expirer_livraisons','expirer_sponsorisations','rappeler_sponsorisations','nettoyer_comptes_non_confirmes','purger_suspendus'].forEach(f=>{try{sb.rpc(f).then(()=>{},()=>{})}catch(e){}});
  try{if(!sessionStorage.getItem('em_v')){sessionStorage.setItem('em_v','1');sb.rpc('compter_visite').then(()=>{},()=>{})}}catch(e){}

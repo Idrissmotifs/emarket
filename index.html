@@ -796,6 +796,7 @@ body .pact .btn.wr,body .pact .pr2{grid-column:1/-1!important}
 body .pact .pr2{display:flex;gap:9px}body .pact .pr2 .btn{flex:1;width:auto;min-width:0}
 body .pact .btn.tel{background:var(--soft)!important;color:var(--pri)!important}
 #psel.pkb,#fcurb.pkb,.pkb{display:flex;align-items:center;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);font:inherit;text-align:start}
+.pkb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkb[hidden]{display:none!important}
 .pkb::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-2px)}
 .pkw #pks{width:100%;min-height:44px;margin:6px 0 8px}
 .pkl{max-height:52vh;overflow:auto;display:flex;flex-direction:column}
@@ -1395,7 +1396,7 @@ function setPays(v){pays=v;ville='';quart='';lsSet('em_pays',pays);if(pays&&!lsG
 const geoHtml=()=>{const pc={};vis().forEach(p=>{const g=gp(p);if(g.pays)pc[g.pays]=(pc[g.pays]||0)+1});
  const srt=(a,b)=>CTR[a].localeCompare(CTR[b],'fr'),have=Object.keys(pc).sort(srt),rest=Object.keys(CTR).filter(k=>!pc[k]).sort(srt);
  const opt=k=>`<option value="${k}" ${k===pays?'selected':''}>${flag(k)} ${esc(CTR[k])}${pc[k]?' ('+pc[k]+')':''}</option>`;
- return `<div class="geo"><button type="button" class="pkb" id="psel" data-a="pkpays" aria-label="Pays">${pays&&CTR[pays]?flag(pays)+' '+esc(CTR[pays]):'Tous les pays'}</button><button type="button" class="pkb" id="vsel" data-a="pkville" aria-label="Ville">${ville?esc(ville):'Toutes les villes'}</button>${qOpts()?`<button type="button" class="pkb" id="qsel" data-a="pkquart" aria-label="Quartier ou marché">${quart?esc(quart):'Tous les quartiers'}</button>`:''}</div>`};
+ return `<div class="geo"><button type="button" class="pkb" id="psel" data-a="pkpays" aria-label="Pays">${pays&&CTR[pays]?flag(pays)+' '+esc(CTR[pays]):'Tous les pays'}</button><button type="button" class="pkb" id="vsel" data-a="pkville" aria-label="Ville">${ville?esc(ville):'Toutes les villes'}</button>${qOpts()?`<button type="button" class="pkb" id="qsel" data-a="pkquart" aria-label="Quartier ou marché">${quart?esc(quart):'Quartier'}</button>`:''}</div>`};
 const optItems=h=>{const t=document.createElement('select');t.innerHTML=h;return [...t.options].map(o=>({v:o.value,l:o.textContent.replace(/^[^\p{L}\p{N}]+/u,'')}))};
 function zoneList(){const m={};vis().forEach(p=>{const z=(p.zone||'').split(',')[0].trim();if(z&&!m[norm(z)])m[norm(z)]=z});return Object.values(m).sort((a,b)=>a.localeCompare(b)).slice(0,60)}
 function livrable(p){const k=pays||lsGet('em_pays','')||'BF',nm=CTR[k];return (ZN[p.id]||[]).some(z=>z.pays===nm&&(!z.ville||!ville||nk(z.ville)===nk(ville)))}
@@ -1840,7 +1841,7 @@ function listeOpen(ids){const l=ids.map(i=>P(i)).filter(Boolean);sheet(`<div cla
 /* ===== Lot 24 : terrain (mode économe, repères, rendez-vous, livreurs, envoi par car, quartiers) ===== */
 const ECO=()=>lsGet('em_eco','')==='1',LV={l:[],v:null,ed:false},CR={l:[],v:null,ed:null},RD={l:[]};
 const qOpts=()=>{const m={};vis().filter(p=>(!pays||gp(p).pays===pays)&&(!ville||nk(gp(p).ville)===nk(ville))).forEach(p=>{const q=gp(p).quart;if(q){const k=nk(q);(m[k]=m[k]||{n:q,c:0}).c++}});const a=Object.values(m).sort((x,y)=>x.n.localeCompare(y.n,'fr'));if(quart&&!a.some(x=>nk(x.n)===nk(quart)))a.push({n:quart,c:0});return a.length?`<option value="">📍 Tous les quartiers</option>${a.map(x=>`<option value="${esc(x.n)}" ${quart&&nk(quart)===nk(x.n)?'selected':''}>${esc(x.n)}${x.c?' ('+x.c+')':''}</option>`).join('')}`:''};
-function qFill(){const e=$('#qsel');if(!e)return;const h=qOpts();e.innerHTML=h;e.parentNode.style.display=h?'':'none'}
+function qFill(){const e=$('#qsel');if(!e)return;const h=qOpts();e.textContent=quart||'Quartier';e.hidden=!h}
 const dFmt=d=>new Date(d).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const stars=(m,n)=>m?`<span class="stl" aria-label="Note ${m} sur 5">★ ${m} <small>(${n})</small></span>`:'<span class="stl"><small>Pas encore noté</small></span>';
 const waLink=n=>'https://wa.me/'+String(n||'').replace(/\D/g,'');
@@ -3459,7 +3460,7 @@ function pkOpen(s){if(PKS||!pkOk(s))return;PKS=s;try{s.blur()}catch(e){}
  const q=$('#pkq');if(q)setTimeout(()=>{try{q.focus({preventScroll:true})}catch(e){}},60)}
 function pkClose(){const d=$('#pk');if(d)d.remove();PKS=null}
 function pkPick(v){const s=PKS;pkClose();if(!s)return;s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}
-['mousedown','click','touchend'].forEach(ev=>document.addEventListener(ev,e=>{const s=e.target&&e.target.closest&&e.target.closest('select');if(pkOk(s)){e.preventDefault();if(ev!=='touchend')pkOpen(s)}else if(ev==='click'){const b=e.target.closest&&e.target.closest('[data-pk]');if(b){e.preventDefault();if(b.dataset.pk==='x')pkClose();else pkPick(b.dataset.v)}}},true));
+['mousedown','click','touchend'].forEach(ev=>document.addEventListener(ev,e=>{const s=e.target&&e.target.closest&&e.target.closest('select');if(pkOk(s)){e.preventDefault();pkOpen(s)}else if(ev==='click'){const b=e.target.closest&&e.target.closest('[data-pk]');if(b){e.preventDefault();if(b.dataset.pk==='x')pkClose();else pkPick(b.dataset.v)}}},true));
 document.addEventListener('focusin',e=>{if(pkOk(e.target)&&!PKS){pkOpen(e.target)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PKS)pkClose();else if((e.key==='Enter'||e.key===' ')&&pkOk(e.target)){e.preventDefault();pkOpen(e.target)}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='pkq')pkList();if(e.target&&e.target.classList)e.target.classList.remove('bad-f')});

@@ -241,7 +241,7 @@ nav button.on svg{stroke:var(--onpri)}
 .vd{animation:zpulse 2.8s ease-out infinite}.hero .btn.acc{animation:zfloat 3.2s ease-in-out infinite}
 .btn:not(:disabled):active,.ct:active,nav button:active{transform:scale(.96)}
 .card{transition:transform .28s cubic-bezier(.2,.8,.3,1),box-shadow .28s}.card:hover{transform:translateY(-4px)}
-.card.rv{opacity:0;transform:translateY(18px) scale(.98)}.card.rv.in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.3,1)}
+.card.rv{opacity:0;transform:translateY(18px) scale(.98)}.card.rv.nt{opacity:1;transform:none;transition:none}.card.rv.in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.3,1)}
 .pic img{transition:transform .7s ease}.card:hover .pic img{transform:scale(1.06)}
 .fv.on{animation:zbeat .5s ease}
 .sheet{animation:zfade .2s ease}.sheet>div{animation:zup .3s cubic-bezier(.2,.9,.3,1)}.sheet.nox,.sheet.nox>div{animation:none}
@@ -3251,7 +3251,7 @@ function adSlot(pos){clearInterval(adT);const el=document.getElementById('adslot
  el.innerHTML='<div class="mq adsc"><div class="mqt">'+b+'<span style="display:contents" aria-hidden="true">'+b+'</span><span style="display:contents" aria-hidden="true">'+b+'</span></div></div>';mqStart()}
 (function(){if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.06});
- const scan=n=>{const l=n.matches&&n.matches('.card')?[n]:(n.querySelectorAll?[...n.querySelectorAll('.card')]:[]);l.forEach(c=>{if(c.classList.contains('rv'))return;c.classList.add('rv');io.observe(c)})};
+ const scan=n=>{const l=n.matches&&n.matches('.card')?[n]:(n.querySelectorAll?[...n.querySelectorAll('.card')]:[]);l.forEach(c=>{if(c.classList.contains('rv'))return;if(!window.__scrolled||c.getBoundingClientRect().top<innerHeight){c.classList.add('rv','in','nt');return}c.classList.add('rv');io.observe(c)})};window.addEventListener('scroll',()=>{window.__scrolled=1},{once:true,passive:true});
  new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}));setTimeout(()=>document.querySelectorAll('.card.rv:not(.in)').forEach(c=>{const r=c.getBoundingClientRect();if(r.top<innerHeight+40)c.classList.add('in')}),1200)}).observe(document.body,{childList:true,subtree:true});scan(document.body)})();
 
 

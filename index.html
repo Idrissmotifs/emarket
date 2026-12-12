@@ -991,6 +991,9 @@ select.pks{background-image:none}
 main .grid{margin-left:-10px;margin-right:-10px;gap:12px 4px!important}
 .fcmp,.fcard{margin-left:-10px;margin-right:-10px;margin-bottom:8px}
 .ntl{display:grid;gap:6px;margin:10px 0}.ntl div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.ntl b{font-weight:600}
+/* ===== Lot 58 : publication en 3 étapes ===== */
+.stbar{margin:0 0 12px}.stbar b{font-size:14px}.stbr{display:flex;gap:4px;margin-top:6px}.stbr i{flex:1;height:5px;background:var(--line)}.stbr i.on{background:var(--pri)}
+.stp[hidden]{display:none!important}.stn{display:flex;gap:8px;margin:16px 0 4px}.stn .btn{flex:1}
 /* ===== Lot 51 : éléments actifs bien visibles ===== */
 .seg{gap:6px}.seg button{border-radius:10px!important}
 nav button b{position:relative}.nbd{position:absolute;top:-3px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#D93025;color:#fff;font:700 11px/17px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--surf,#fff)}.nbd[hidden]{display:none}
@@ -1444,7 +1447,7 @@ function upd(){
  cmpBar();hsAuto();mqStart()}
 function sell(){const e=editId?P(editId):null;if(editId&&!e){editId=null;keepPh=[]}znInit();
  const lc=lsGet('em_cat',''),v=e||DUP||{nom:'',prix:'',quantite:1,categorie:CATS.some(c=>c[0]===lc)?lc:CATS[0][0],etat:'Neuf',zone:'',description:'',regle_retour:lsGet('em_rr','')},il=e&&illim(e);
- $('#app').innerHTML=`<h2>${e?'Modifier mon annonce':DUP?'Dupliquer une annonce':'Vendre un produit'}</h2><div class="f">
+ $('#app').innerHTML=`<h2>${e?'Modifier mon annonce':DUP?'Dupliquer une annonce':'Vendre un produit'}</h2><div class="f"><div class="stbar" id="stbar"><b id="stl">Étape 1 sur 3 · Le produit</b><div class="stbr"><i></i><i></i><i></i></div></div><div class="stp" data-s="1">
 <label>Nom du produit</label><input id="fn" maxlength="60" value="${esc(v.nom)}">
 <label>Photos <span class="pcnt" id="pcnt"></span></label><div class="pv" id="pv"></div><input id="fp" class="vh" type="file" accept="image/*" multiple aria-label="Ajouter des photos">
 <div class="two"><div><label>Prix</label><input id="fx" type="number" inputmode="decimal" step="any" min="0" value="${esc(v.prix)}"></div><div><label>Devise du prix</label><input type="hidden" id="fcur" value="${esc(((e||DUP)?'XOF':cur))}"><button type="button" class="pkb" id="fcurb" data-a="pkcur">${esc((CUR.find(x=>x[0]===((e||DUP)?'XOF':cur))||['',''])[1])}</button></div></div><p class="note" id="fxh"></p>
@@ -1452,14 +1455,17 @@ function sell(){const e=editId?P(editId):null;if(editId&&!e){editId=null;keepPh=
 <div class="two"><div><label>Quantité</label><input id="fq" type="number" inputmode="numeric" min="1" value="${il?1:esc(v.quantite)}" ${il?'disabled':''}></div><div></div></div>
 <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="fi" type="checkbox" ${il?'checked':''} style="width:auto"> Stock illimité</label>
 <div class="two"><div><label>Catégorie</label><select id="fc">${CATS.map(([c])=>`<option ${c===v.categorie?'selected':''}>${c}</option>`).join('')}</select></div><div><label>État</label><select id="fe"><option ${v.etat==='Neuf'?'selected':''}>Neuf</option><option ${v.etat==='Occasion'?'selected':''}>Occasion</option></select></div></div>
+<div class="stn"><button type="button" class="btn" data-a="stp" data-n="2">Suivant</button></div></div><div class="stp" data-s="2" hidden>
 <p class="note pih" id="pihs" data-cat="${esc(v.categorie||'')}"></p><label>Règle de retour (facultatif)</label><select id="frr"><option value="">Aucune précision</option>${RR.map(x=>`<option ${x===v.regle_retour?'selected':''}>${x}</option>`).join('')}</select><p class="note">Elle s'affiche sur votre annonce pour que l'acheteur sache à quoi s'attendre.</p>
 ${(()=>{const g=(e||DUP)?geoOf(e||DUP):{pays:lsGet('em_pays','')||'BF',ville:lsGet('em_ville',''),quart:lsGet('em_quart','')},pk=g.pays||lsGet('em_pays','')||'BF';return `<label>Pays</label><select id="fpays">${Object.keys(CTR).sort((a,b)=>CTR[a].localeCompare(CTR[b],'fr')).map(k=>`<option value="${k}" ${k===pk?'selected':''}>${flag(k)} ${esc(CTR[k])}</option>`).join('')}</select><label>Ville</label><input id="fville" list="fvl" maxlength="60" autocomplete="off" placeholder="Ex : Ouagadougou" value="${esc(g.ville)}"><datalist id="fvl">${(GEO[pk]||[]).map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>Quartier ou précision (facultatif)</label><input id="fz" maxlength="60" placeholder="Ex : Ouaga 2000" value="${esc(g.quart||'')}"><label>Repère connu (facultatif)</label><input id="frp" maxlength="160" placeholder="Ex : face à la pharmacie, portail vert" value="${esc((e||DUP||{}).repere||'')}"><div class="gpsr"><button type="button" class="btn alt sm" data-a="gps">📍 Ajouter ma position</button><span id="gpst" class="sub">${(e||DUP||{}).position_url?'✓ Position ajoutée <button type="button" class="lnk" data-a="gpsx">Retirer</button>':'Visible par tous sur l\'annonce'}</span></div><div id="gpmap">${posMap((e||DUP||{}).position_url)}</div><input type="hidden" id="fpos" value="${esc((e||DUP||{}).position_url||'')}"><div id="audbox" class="audb">${audInner(e)}</div>`})()}
 ${SANS()?'':`<h3 style="margin-top:14px">🚚 Où livrez-vous ?</h3><p class="note">Indiquez au moins un lieu avec son prix et son délai de livraison. Si vous ne livrez pas dans le délai, l'acheteur est remboursé (après une marge de 24 h, ou 48 h si le délai dépasse 24 h).</p><div id="fzn">${znHtml()}</div><button class="btn alt sm" data-a="znadd">＋ Ajouter un lieu</button>`}
+<div class="stn"><button type="button" class="btn alt" data-a="stp" data-n="1">Précédent</button><button type="button" class="btn" data-a="stp" data-n="3">Suivant</button></div></div><div class="stp" data-s="3" hidden>
 <label>Description</label><textarea id="fd" rows="3" maxlength="500">${esc(v.description)}</textarea>
 ${!contact||(!contact.whatsapp&&!contact.telephone)?'<p class="note">📞 Pour être contacté par WhatsApp ou par téléphone, ajoutez vos numéros dans 👤 → Mes coordonnées.</p>':''}
 ${ACHAT?`<div class="warn">🚚 <b>Vous êtes responsable de la livraison.</b> Après paiement, vous avez 7 jours pour livrer. Si le produit n'est pas livré dans ce délai, sans justification valide de votre part, l'acheteur est remboursé automatiquement.</div>`:''}
 <div id="fm"></div>
-<button class="btn" id="pubb" data-a="pub">${e?'Enregistrer les modifications':'Publier mon annonce'}</button>${e?'<div class="acts"><button class="btn alt" data-a="canedit">Annuler</button></div>':''}</div>`;pv();fxh()}
+<button class="btn" id="pubb" data-a="pub">${e?'Enregistrer les modifications':'Publier mon annonce'}</button>${e?'<div class="acts"><button class="btn alt" data-a="canedit">Annuler</button></div>':''}<div class="stn"><button type="button" class="btn alt" data-a="stp" data-n="2">Précédent</button></div></div></div>`;stpGo(1);pv();fxh()}
+function stpGo(n){document.querySelectorAll('.stp').forEach(x=>x.hidden=Number(x.dataset.s)!==n);const T=['Le produit','Lieu et livraison','Description et publication'],l=$('#stl');if(l)l.textContent='Étape '+n+' sur 3 · '+T[n-1];document.querySelectorAll('.stbr i').forEach((x,i)=>x.classList.toggle('on',i<n));window.scrollTo(0,0)}
 function fxh(){const x=$('#fx'),c=$('#fcur'),h=$('#fxh');if(!x||!c||!h)return;const n=parseFloat(x.value),r=rates()[c.value]||1;h.textContent=c.value==='XOF'||!(n>0)?'':`Enregistré : ${Math.round(n*r).toLocaleString('fr-FR')} FCFA (taux indicatif). Les acheteurs verront le prix dans leur devise.`}
 function pv(){const box=$('#pv');if(!box)return;const all=[...keepPh.map((u,i)=>({u,old:1,i})),...photos.map((x,i)=>({u:x.u,old:0,i,m:x.main,ia:x.ia}))];
  const mi=all.findIndex(x=>x.m);if(mi>0){const [m]=all.splice(mi,1);all.unshift(m)}
@@ -3259,6 +3265,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  else if(a==='phmain'){const i=+t.dataset.i;if(t.dataset.old==='1'){const [u]=keepPh.splice(i,1);keepPh.unshift(u);photos.forEach(x=>{x.main=false})}else{photos.forEach(x=>{x.main=false});photos[i].main=true}pv();toast('Photo principale changée.')}
  else if(a==='znadd'){if(zdr.length<30){zdr.push({pays:zdr.length?zdr[zdr.length-1].pays:'Burkina Faso',ville:'',retrait:false,prix:'',delai:'120'});znRender()}}
  else if(a==='zndel'){zdr.splice(Number(t.dataset.i),1);znRender()}
+ else if(a==='stp'){const n=Number(t.dataset.n);if(n>=2){const nm=$('#fn').value.trim(),px=parseFloat($('#fx').value);if(nm.length<2)return toast('Donnez un nom à votre produit.');if(!(px>0))return toast('Indiquez le prix du produit.')}stpGo(n)}
  else if(a==='pub'){let zerr='';let newId=null;if(me&&me.suspendu)return toast('Votre compte est suspendu.');const g=i=>$(i).value.trim(),pr=Math.round(parseFloat(g('#fx').replace(/\s/g,'').replace(',','.'))*(rates()[$('#fcur').value]||1)),il=$('#fi').checked,qt=il?ILL:parseInt(g('#fq')),c=g('#fc');
   {const miss=[],nph=keepPh.length+photos.length;document.querySelectorAll('.bad-f').forEach(x=>x.classList.remove('bad-f'));
    if(!g('#fn'))miss.push(['#fn','Ajoutez le nom du produit.']);
